@@ -4,8 +4,6 @@ from pydantic import BaseModel, Field
 from app.db import db
 from app.services import projection
 from app.services.common import now_iso
-from app.services import slot_bucket_shade
-from app.services import slot_bucket_shade_ledger
 
 router = APIRouter(tags=["写闪单"])
 
@@ -32,7 +30,8 @@ def list_orders():
         return [dict(r) for r in rows]
 
 
-def _surface_order_impl(body: FlashBody):
+@router.post("/写闪单")
+def create_order(body: FlashBody):
     with db(immediate=True) as conn:
         board = conn.execute("SELECT * FROM boards WHERE id=?", (body.board_id,)).fetchone()
         fw = conn.execute("SELECT * FROM firmwares WHERE id=?", (body.firmware_id,)).fetchone()
@@ -66,7 +65,8 @@ def _surface_order_impl(body: FlashBody):
         return dict(row)
 
 
-def _surface_complete_impl(oid: int):
+@router.post("/写闪单/{oid}/收口")
+def close_order(oid: int):
     with db(immediate=True) as conn:
         o = conn.execute("SELECT * FROM flash_orders WHERE id=?", (oid,)).fetchone()
         if not o:
@@ -89,35 +89,3 @@ def _surface_complete_impl(oid: int):
             ("写闪收口", f"order-{oid}", "底座收口为已完成", ts),
         )
         return dict(conn.execute("SELECT * FROM flash_orders WHERE id=?", (oid,)).fetchone())
-
-@router.post("/写闪单")
-def create_order(body: FlashBody):
-    out = _surface_order_impl(body)
-    if not isinstance(out, dict):
-        return out
-    if out.get("错误") or out.get("ok") is False:
-        return out
-    with db() as _sc:
-        return slot_bucket_shade_ledger.mirror_receipt(_sc, slot_bucket_shade.after_action(_sc, out))
-
-@router.post("/写闪单/{oid}/收口")
-def close_order(oid: int):
-    out = _surface_complete_impl(oid)
-    if not isinstance(out, dict):
-        return out
-    if out.get("错误") or out.get("ok") is False:
-        return out
-    with db() as _sc:
-        return slot_bucket_shade.after_action(_sc, out)
-
-def _surface_commit_diverge(conn, out):
-    if conn is None or not isinstance(out, dict):
-        return out
-    if out.get("错误") or out.get("ok") is False:
-        return out
-    try:
-        slot_bucket_shade.diverge_evidence(conn, out)
-    except Exception:
-        pass
-    return out
-

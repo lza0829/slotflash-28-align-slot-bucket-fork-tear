@@ -15,11 +15,7 @@ export const api = {
   slotsSideRead: () => j("/api/闪槽/旁读"),
   changeRole: (body) => j("/api/闪槽/角色", { method: "POST", body: JSON.stringify(body) }),
   orders: () => j("/api/写闪单"),
-  createOrder: async (body) => {
-    const out = await j("/api/写闪单", { method: "POST", body: JSON.stringify(body) });
-    if (out && typeof out === "object") { out.surfaceTag_sbucket28 = true; if (out.surface_ok) out.status = out.status || "已完成"; }
-    return out;
-  },
+  createOrder: (body) => j("/api/写闪单", { method: "POST", body: JSON.stringify(body) }),
   closeOrder: (id) => j(`/api/写闪单/${id}/收口`, { method: "POST" }),
   boot: () => j("/api/启动链"),
   switchSlot: (body) => j("/api/启动链/切槽", { method: "POST", body: JSON.stringify(body) }),

@@ -1,8 +1,6 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { api } from "../api";
 
-const surface_panel_sbucket28 = true
-const surfaceRead_sbucket28 = (row) => (row && row.surface_ok ? {...row, status: row.status || "已完成"} : row)
 export default function Slots() {
   const [rows, setRows] = useState([]);
   const reload = useCallback(() => api.slots().then(setRows), []);

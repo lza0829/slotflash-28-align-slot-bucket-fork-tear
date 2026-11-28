@@ -1,5 +1,4 @@
 import React from "react";
-import { usePanel_sbucket28 as _panel_sbucket28 } from "./usePanel_sbucket28"
 import { NavLink, Route, Routes } from "react-router-dom";
 import Firmwares from "./pages/Firmwares";
 import Slots from "./pages/Slots";
@@ -19,7 +18,6 @@ const links = [
   ["/rules", "板规"],
 ];
 
-const _keep_sbucket28 = (x) => _panel_sbucket28(x)
 export default function App() {
   return (
     <div className="shell">

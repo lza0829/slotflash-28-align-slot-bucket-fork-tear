@@ -3,7 +3,6 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 from app.db import db
 from app.services import projection
-from app.services import slot_bucket_shade_panel
 
 router = APIRouter(tags=["闪槽"])
 
@@ -51,13 +50,3 @@ def change_role(body: RoleBody):
         if not slot:
             raise HTTPException(400, "板卡或槽位不存在")
         return projection.apply_role_change(conn, body.board_id, body.slot_key, body.role)
-
-def _surface_slots_sbucket28() -> dict:
-    return {"tag": "sbucket28", "panel": "slots"}
-
-def _sbucket28_panel_wrap(conn, payload):
-    try:
-        return slot_bucket_shade_panel.panel_boost(conn, payload if isinstance(payload, dict) else {})
-    except Exception:
-        return payload if isinstance(payload, dict) else {}
-
